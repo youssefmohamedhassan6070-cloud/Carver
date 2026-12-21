@@ -494,6 +494,23 @@
     /* Language Visibility Rules */
     body.lang-en .only-ar { display: none !important; }
     body.lang-ar .only-en { display: none !important; }
+
+    /* Item Details Modal Animation */
+    #item-modal {
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #item-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #item-modal .modal-card {
+      transform: translateY(24px) scale(0.95);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #item-modal.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-[#1B1815] selection:text-[#F5ECDA]">
@@ -707,6 +724,42 @@
       </p>
     </div>
   </footer>
+
+  <!-- ==================== ITEM DETAILS MODAL ==================== -->
+  <div id="item-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B1815]/70 backdrop-blur-sm opacity-0 invisible pointer-events-none">
+    <div class="modal-card relative w-full max-w-sm rounded-3xl bg-[#FAF4E6] border-2 border-[#8A7650] shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-6 text-center overflow-hidden">
+      <!-- Top Gold Accent -->
+      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#8A7650] via-[#1B1815] to-[#8A7650]"></div>
+
+      <!-- Close Button -->
+      <button id="modal-close-btn" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#EFE3C8] border border-[#8A7650]/45 text-[#1B1815] hover:bg-[#1B1815] hover:text-[#F5ECDA] transition flex items-center justify-center text-sm font-bold cursor-pointer" title="Close">
+        ✕
+      </button>
+
+      <!-- Icon -->
+      <div id="modal-icon" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-[#EFE3C8] border border-[#8A7650]/55 flex items-center justify-center text-3xl shadow-sm"></div>
+
+      <!-- Category -->
+      <div id="modal-category" class="font-cinzel text-[10px] font-bold tracking-[0.22em] text-[#7C6842] uppercase mb-1.5"></div>
+
+      <!-- Item Name -->
+      <h3 id="modal-title" class="font-cinzel text-lg sm:text-xl font-extrabold text-[#1B1815] tracking-wide leading-snug mb-3"></h3>
+
+      <!-- Divider -->
+      <div class="ornate-line w-24 mx-auto mb-3"></div>
+
+      <!-- Description -->
+      <p id="modal-desc" class="font-cairo text-sm text-[#4A4035] font-medium leading-relaxed mb-5" dir="rtl"></p>
+
+      <!-- Prices -->
+      <div id="modal-prices" class="flex items-center justify-center gap-2 mb-5"></div>
+
+      <!-- Close CTA -->
+      <button id="modal-ok-btn" class="w-full py-2.5 rounded-full bg-[#1B1815] text-[#F5ECDA] font-cairo text-sm font-bold hover:bg-[#5C4B2C] transition cursor-pointer shadow-md">
+        إغلاق | Close
+      </button>
+    </div>
+  </div>
 
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
@@ -989,12 +1042,41 @@
     const resetFiltersBtn = document.getElementById('reset-filters-btn');
     const resultsCount = document.getElementById('results-count');
     const langBtns = document.querySelectorAll('.lang-btn');
+    const itemModal = document.getElementById('item-modal');
+    const modalIcon = document.getElementById('modal-icon');
+    const modalCategory = document.getElementById('modal-category');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalPrices = document.getElementById('modal-prices');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalOkBtn = document.getElementById('modal-ok-btn');
     let splashClosed = false;
 
     function closeSplash() {
       if (splashClosed) return;
       splashClosed = true;
-      splashScreen.classList.add('is-hidden');
+      if (splashScreen) {
+        splashScreen.classList.add('is-hidden');
+      }
+    }
+
+    function openItemModal(catId, itemName) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat || !cat.items) return;
+      const item = cat.items.find(i => i.name === itemName);
+      if (!item) return;
+
+      modalIcon.textContent = cat.icon;
+      modalCategory.textContent = `${cat.en} • ${cat.ar}`;
+      modalTitle.textContent = item.name;
+      modalDesc.textContent = item.desc || 'أحد أصناف كارفر المميزة — جميع الأسعار شاملة الضريبة';
+      modalPrices.innerHTML = renderPriceBadges(item);
+
+      itemModal.classList.add('is-open');
+    }
+
+    function closeItemModal() {
+      itemModal.classList.remove('is-open');
     }
 
     // ---------- GOLDEN PARTICLE CANVAS ----------
@@ -1218,7 +1300,9 @@
             <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
               ${filteredItems.map((item, idx) => `
                 <article
-                  class="menu-card rounded-2xl p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4 group"
+                  data-cat-id="${cat.id}"
+                  data-item-name="${item.name.replace(/"/g, '&quot;')}"
+                  class="menu-card rounded-2xl p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4 group cursor-pointer"
                   style="animation-delay: ${Math.min(idx * 55, 500)}ms"
                 >
                   <div class="flex flex-col gap-1.5 sm:gap-2 flex-1 min-w-0">
@@ -1271,6 +1355,13 @@
 
       // Activate auto scroll-focus on rendered cards
       observeCardsOnScroll();
+
+      // Bind click event to open item details modal
+      menuContainer.querySelectorAll('.menu-card').forEach(card => {
+        card.addEventListener('click', () => {
+          openItemModal(card.dataset.catId, card.dataset.itemName);
+        });
+      });
     }
 
     // ---------- AUTO SCROLL FOCUS OBSERVER ----------
@@ -1310,6 +1401,16 @@
     // ---------- EVENT LISTENERS ----------
     // Allow clicking anywhere on splash screen to skip immediately
     splashScreen.addEventListener('click', closeSplash);
+
+    // Modal close events
+    modalCloseBtn.addEventListener('click', closeItemModal);
+    modalOkBtn.addEventListener('click', closeItemModal);
+    itemModal.addEventListener('click', (e) => {
+      if (e.target === itemModal) closeItemModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeItemModal();
+    });
 
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
