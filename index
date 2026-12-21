@@ -1,1 +1,1380 @@
 
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARVER Restaurant & Coffee Bar | Interactive Menu</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Playfair Display, Cairo, Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Cinzel:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-deep: #EFE3C8;
+      --bg-parchment: #F5ECDA;
+      --bg-card: #FAF4E6;
+      --bg-card-hover: #FFFDF7;
+      --ink: #1B1815;
+      --ink-soft: #4A4035;
+      --gold: #8A7650;
+      --gold-bright: #A88D56;
+      --gold-soft: rgba(138, 118, 80, 0.22);
+      --cream: #1B1815;
+      --muted: #6E5F4B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-deep);
+      color: var(--ink);
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(255, 250, 238, 0.85) 0%, transparent 50%),
+        radial-gradient(circle at 80% 30%, rgba(210, 186, 142, 0.35) 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(190, 162, 116, 0.35) 0%, transparent 55%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(110, 90, 58, 0.03) 0px,
+          rgba(110, 90, 58, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-playfair {
+      font-family: 'Playfair Display', serif;
+    }
+
+    .font-cairo {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+
+    /* Scroll Progress Bar */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #5C4B2C, #A88D56, #1B1815);
+      transition: width 0.08s linear;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E7D7B7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #8A7650, #5C4B2C);
+      border-radius: 999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Entrance Screen: Dramatic Pocket Watch Reveal + Split Doors */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.02); }
+    }
+
+    @keyframes watchEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.7) translateY(28px) rotate(-6deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-4px) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotate(0deg);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 12px 30px rgba(27, 24, 21, 0.25); }
+      50% { box-shadow: 0 16px 42px rgba(138, 118, 80, 0.45); }
+    }
+
+    .watch-enter {
+      animation: watchEntrance 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .float-soft {
+      animation: floatSoft 4.2s ease-in-out infinite;
+    }
+
+    .fade-up-1 { animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+    .fade-up-2 { animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both; }
+    .fade-up-3 { animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.65s both; }
+
+    /* Split-Door Curtain Exit */
+    #splash-screen {
+      transition: opacity 0.5s ease 0.55s, visibility 0.5s ease 0.55s;
+    }
+    #splash-screen .splash-door {
+      transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #splash-screen .splash-content {
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #splash-screen.is-hidden .splash-content {
+      opacity: 0;
+      transform: scale(0.88) translateY(-16px);
+    }
+    #splash-screen.is-hidden .splash-door-left {
+      transform: translateX(-100%);
+    }
+    #splash-screen.is-hidden .splash-door-right {
+      transform: translateX(100%);
+    }
+    #splash-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Bronze/Ink Gradient Text matching PDF */
+    .gold-text-gradient {
+      background: linear-gradient(120deg, #1B1815 0%, #7C6842 40%, #1B1815 75%, #8A7650 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 7s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 220% center; }
+    }
+
+    /* Parchment Glass Header */
+    .glass-header {
+      background: rgba(246, 238, 220, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(138, 118, 80, 0.35);
+      box-shadow: 0 4px 24px rgba(27, 24, 21, 0.06);
+    }
+
+    /* Minimal Luxury Logo Frame (No heavy circles) */
+    .logo-frame {
+      position: relative;
+      padding: 2px;
+      border-radius: 9999px;
+      background: #1B1815;
+      border: 1px solid #C5A059;
+      box-shadow: 0 4px 12px rgba(27, 24, 21, 0.18);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .logo-frame:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 16px rgba(27, 24, 21, 0.28);
+    }
+
+    .splash-logo-frame {
+      padding: 4px;
+      border-radius: 9999px;
+      background: #1B1815;
+      border: 2px solid #C5A059;
+      box-shadow: 0 20px 50px rgba(27, 24, 21, 0.3);
+    }
+
+    /* Clean Architectural Footer Info Cards */
+    .footer-info-card {
+      position: relative;
+      background: #231F1A;
+      border: 1px solid rgba(197, 160, 89, 0.22);
+      border-top: 2px solid #C5A059;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+    .footer-info-card:hover {
+      transform: translateY(-4px);
+      background: #29241E;
+      border-color: rgba(239, 227, 200, 0.45);
+      border-top-color: #EFE3C8;
+    }
+    .footer-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(197, 160, 89, 0.12);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+      font-size: 1.05rem;
+    }
+
+    /* Entrance 2s Progress Bar */
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .splash-progress-fill {
+      animation: progressFill 2s linear forwards;
+    }
+
+    /* Sticky Category Icon Tab Bar */
+    .sticky-cat-bar {
+      background: rgba(235, 222, 194, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1.5px solid rgba(138, 118, 80, 0.35);
+    }
+
+    .sticky-tab {
+      position: relative;
+      transition: all 0.25s ease;
+      color: #5E503D;
+    }
+    .sticky-tab:hover {
+      color: #1B1815;
+    }
+    .sticky-tab::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0%;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1B1815, #8A7650, #1B1815);
+      transform: translateX(-50%);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sticky-tab.active {
+      color: #1B1815;
+      font-weight: 800;
+    }
+    .sticky-tab.active::after {
+      width: 90%;
+    }
+
+    /* Editorial Category Hub Cards - Vintage PDF Style */
+    .hub-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #FAF4E6 0%, #EFE2C5 100%);
+      border: 1.5px solid rgba(138, 118, 80, 0.45);
+      box-shadow: 0 4px 12px rgba(27, 24, 21, 0.08);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease,
+                  background 0.35s ease;
+    }
+    .hub-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.55) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+    .hub-card:hover::before {
+      left: 165%;
+    }
+    .hub-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: #1B1815;
+      box-shadow: 0 12px 24px rgba(27, 24, 21, 0.18);
+    }
+    .hub-card.active {
+      background: linear-gradient(135deg, #1B1815 0%, #2E2820 100%);
+      border-color: #8A7650;
+      box-shadow: 0 12px 28px rgba(27, 24, 21, 0.32);
+    }
+    .hub-card.active .hub-title-en,
+    .hub-card.active .hub-title-ar {
+      color: #F5ECDA !important;
+    }
+    .hub-card.active .hub-icon-box {
+      background: #8A7650;
+      border-color: #EFE3C8;
+    }
+    .hub-card.active .hub-count {
+      background: #EFE3C8;
+      color: #1B1815;
+    }
+    .hub-card-all {
+      background: linear-gradient(135deg, #E8D5AE 0%, #F7EFE0 60%, #E5CFA2 100%);
+      border: 2px solid #8A7650;
+    }
+
+    /* Menu Card Hover, Stamp Feel & Scroll Reveal */
+    .menu-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(165deg, #FFFDF8 0%, #F4E9D3 58%, #ECE0C6 100%);
+      border: 1.5px solid rgba(138, 118, 80, 0.55);
+      box-shadow:
+        0 4px 14px rgba(27, 24, 21, 0.08),
+        inset 0 0 0 4px rgba(255, 253, 248, 0.72),
+        inset 0 0 0 5px rgba(138, 118, 80, 0.25);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease;
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      animation: cardEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.6) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .menu-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 0%;
+      height: 3px;
+      background: linear-gradient(90deg, #8A7650, #1B1815, #8A7650);
+      transform: translateX(-50%);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .menu-card:hover::before {
+      left: 165%;
+    }
+
+    .menu-card:hover::after {
+      width: 100%;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #1B1815;
+      box-shadow:
+        0 18px 34px rgba(27, 24, 21, 0.16),
+        inset 0 0 0 4px rgba(255, 253, 248, 0.9),
+        inset 0 0 0 5px rgba(138, 118, 80, 0.45);
+    }
+
+    /* Auto Scroll Focus Effect (works on mobile & scrolling without hover) */
+    .menu-card.in-focus::before {
+      left: 165%;
+    }
+
+    .menu-card.in-focus::after {
+      width: 100%;
+    }
+
+    .menu-card.in-focus {
+      transform: translateY(-5px) scale(1.02) !important;
+      border-color: #1B1815;
+      box-shadow:
+        0 16px 32px rgba(27, 24, 21, 0.18),
+        inset 0 0 0 4px rgba(255, 253, 248, 0.92),
+        inset 0 0 0 5px rgba(138, 118, 80, 0.55);
+    }
+    }
+
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.5) 50%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.7s ease;
+      pointer-events: none;
+    }
+
+    .menu-card:hover::before {
+      left: 165%;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #1B1815;
+      box-shadow: 0 16px 32px rgba(27, 24, 21, 0.16), 0 0 0 1px rgba(138, 118, 80, 0.4);
+    }
+
+    /* Section Header Animation */
+    .section-animate {
+      animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Section Divider */
+    .ornate-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #8A7650, #1B1815, #8A7650, transparent);
+    }
+
+    /* Language Visibility Rules */
+    body.lang-en .only-ar { display: none !important; }
+    body.lang-ar .only-en { display: none !important; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#1B1815] selection:text-[#F5ECDA]">
+
+  <!-- Scroll Reading Progress Bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- ==================== FULL-SCREEN SPLIT-DOOR ENTRANCE ==================== -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-5 text-center overflow-hidden">
+    <!-- Left & Right Split Curtain Doors (Parchment Style) -->
+    <div class="splash-door splash-door-left absolute inset-y-0 left-0 w-1/2 bg-[#EFE3C8] border-r border-[#8A7650]/40" style="background-image: radial-gradient(circle at 80% 50%, rgba(255,250,238,0.85), #E7D6B3);"></div>
+    <div class="splash-door splash-door-right absolute inset-y-0 right-0 w-1/2 bg-[#EFE3C8] border-l border-[#8A7650]/40" style="background-image: radial-gradient(circle at 20% 50%, rgba(255,250,238,0.85), #E7D6B3);"></div>
+
+    <!-- Particle Canvas -->
+    <canvas id="splash-particles" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+    <!-- Main Entrance Content -->
+    <div class="splash-content relative z-20 flex flex-col items-center">
+      <!-- CARVER Logo Image -->
+      <div class="watch-enter float-soft mb-5">
+        <div class="splash-logo-frame">
+          <img
+            src="logo.jpeg"
+            alt="CARVER Restaurant & Coffee Bar Logo"
+            class="w-44 h-44 sm:w-56 sm:h-56 object-cover rounded-full border-2 border-[#1B1815] bg-[#1B1815]"
+          />
+        </div>
+      </div>
+
+      <div class="mt-5 text-[10px] tracking-[0.22em] text-[#6E5F4B] uppercase font-cinzel font-semibold">
+        University Villas • Zagazig
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY PARCHMENT HEADER ==================== -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="logo-frame">
+          <img
+            src="logo.jpeg"
+            alt="CARVER Logo"
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover bg-[#1B1815] block"
+          />
+        </div>
+        <div class="leading-tight">
+          <div class="font-cinzel font-extrabold text-base sm:text-lg tracking-[0.16em] text-[#1B1815]">CARVER</div>
+          <div class="text-[9px] sm:text-[10px] tracking-[0.22em] text-[#6E5F4B] uppercase font-bold">Est. 2021 • Zagazig</div>
+        </div>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="relative flex-1 min-w-[180px] max-w-md order-3 md:order-2 w-full md:w-auto">
+        <svg class="w-4 h-4 text-[#7C6842] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search dish or drink... | ابحث في المنيو..."
+          class="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-full bg-[#FFFDF7] border border-[#8A7650]/45 focus:border-[#1B1815] focus:ring-2 focus:ring-[#8A7650]/20 focus:outline-none text-xs sm:text-sm text-[#1B1815] placeholder-[#7C6842]/75 transition shadow-[inset_0_2px_6px_rgba(27,24,21,0.06)]"
+        />
+        <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#6E5F4B] hover:text-[#1B1815] text-xs font-bold cursor-pointer" title="Clear">
+          ✕
+        </button>
+      </div>
+
+      <!-- Language Toggle & Quick Top -->
+      <div class="flex items-center gap-2 order-2 md:order-3 shrink-0">
+        <div class="inline-flex rounded-full bg-[#E5D5B5]/90 border border-[#8A7650]/50 p-1 text-[11px] font-bold shadow-sm">
+          <button data-lang="both" class="lang-btn px-3 py-1 rounded-full bg-[#1B1815] text-[#F5ECDA] transition cursor-pointer shadow-sm">Both</button>
+          <button data-lang="en" class="lang-btn px-3 py-1 rounded-full text-[#4A4035] hover:text-[#1B1815] transition cursor-pointer">EN</button>
+          <button data-lang="ar" class="lang-btn px-3 py-1 rounded-full text-[#4A4035] hover:text-[#1B1815] transition cursor-pointer font-cairo">ع</button>
+        </div>
+        <a
+          href="#top"
+          class="p-2.5 rounded-full bg-[#E5D5B5]/90 border border-[#8A7650]/50 text-[#1B1815] hover:bg-[#1B1815] hover:text-[#F5ECDA] transition shadow-sm"
+          title="Back to top"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY ICON TAB BAR ==================== -->
+  <nav id="sticky-cat-nav" class="sticky top-[61px] sm:top-[65px] z-30 sticky-cat-bar">
+    <div id="category-bar" class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+      <!-- Dynamically populated sticky icon tabs -->
+    </div>
+  </nav>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="relative overflow-hidden py-8 sm:py-11 px-4 text-center">
+    <div class="relative z-10 max-w-3xl mx-auto">
+      <div class="inline-block px-4 py-1 rounded-full border border-[#8A7650]/55 bg-[#FAF4E6]/80 text-[10px] sm:text-xs font-cinzel font-bold tracking-[0.25em] text-[#5C4B2C] uppercase mb-3">
+        Restaurant &amp; Coffee Bar
+      </div>
+      <h1 class="font-cinzel text-3xl sm:text-5xl font-extrabold tracking-wider gold-text-gradient mb-2">
+        CARVER MENU
+      </h1>
+      <p class="font-cairo text-sm sm:text-base text-[#4A4035] max-w-xl mx-auto leading-relaxed font-medium">
+        <span class="only-en">All prices include tax</span>
+        <span class="only-ar block mt-1 text-[#5C4B2C] font-bold" dir="rtl">أحلى وقت هتقضيه هيكون في كارفر</span>
+      </p>
+
+      <div class="ornate-line w-48 mx-auto mt-6"></div>
+    </div>
+  </section>
+
+  <!-- ==================== EDITORIAL VISUAL CATEGORY CARDS HUB ==================== -->
+  <section class="max-w-7xl mx-auto px-3 sm:px-6 mb-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 px-1">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 flex-wrap">
+          <span class="only-en font-cinzel text-[#1B1815] tracking-wider">MENU CATEGORIES</span>
+          <span class="only-ar font-cairo text-[#5C4B2C]" dir="rtl">الأقسام</span>
+        </h2>
+      </div>
+      <span id="results-count" class="text-xs text-[#5C4B2C] font-bold"></span>
+    </div>
+
+    <!-- Vintage Parchment Category Cards Grid -->
+    <div id="category-hub-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
+      <!-- Dynamically populated by JS -->
+    </div>
+  </section>
+
+  <!-- ==================== MENU ITEMS CONTAINER ==================== -->
+  <main id="menu-section" class="max-w-7xl mx-auto px-3 sm:px-6 pb-20 min-h-[50vh] scroll-mt-32">
+    <div id="menu-container" class="space-y-12">
+      <!-- Dynamically populated by JS -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden text-center py-20 px-4">
+      <div class="text-5xl mb-4">☕</div>
+      <h3 class="font-cinzel text-xl text-[#1B1815] font-bold mb-1">No matching items found</h3>
+      <p class="font-cairo text-sm text-[#5C4B2C] mb-5" dir="rtl">مفيش نتائج مطابقة للبحث بتاعك.. جرب كلمة تانية</p>
+      <button id="reset-filters-btn" class="px-6 py-2.5 rounded-full bg-[#1B1815] text-[#F5ECDA] text-sm font-bold hover:bg-[#5C4B2C] transition cursor-pointer">
+        Show All | عرض الكل
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== ELEGANT VINTAGE FOOTER ==================== -->
+  <footer class="border-t-2 border-[#8A7650]/50 bg-[#1B1815] text-[#F4ECD8] pt-12 pb-8 px-4">
+    <div class="max-w-5xl mx-auto text-center space-y-8">
+      <!-- Brand -->
+      <div>
+        <div class="font-cinzel text-2xl sm:text-3xl font-bold tracking-[0.2em] text-[#EFE3C8]">CARVER</div>
+        <div class="font-cinzel text-[11px] tracking-[0.28em] text-[#B8A582] mt-1">RESTAURANT &amp; COFFEE BAR • ESTD. 2021</div>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto">
+        <div class="footer-info-card p-6 rounded-2xl text-center">
+          <div class="footer-icon-badge">📍</div>
+          <div class="font-cinzel text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold mb-1.5">Location</div>
+          <div class="text-sm font-semibold text-[#F4ECD8]">University Villas - Zagazig</div>
+          <div class="text-xs text-[#C4B497] font-cairo mt-1" dir="rtl">فلل الجامعة - الزقازيق</div>
+        </div>
+
+        <div class="footer-info-card p-6 rounded-2xl text-center">
+          <div class="footer-icon-badge">🕰️</div>
+          <div class="font-cinzel text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold mb-1.5">Opening Time</div>
+          <div class="text-sm font-semibold text-[#F4ECD8]">Saturday - Friday</div>
+          <div class="text-xs text-[#C4B497] mt-1 font-medium">9:00 AM - 1:00 AM</div>
+        </div>
+
+        <div class="footer-info-card p-6 rounded-2xl text-center">
+          <div class="footer-icon-badge">📞</div>
+          <div class="font-cinzel text-[11px] uppercase tracking-[0.22em] text-[#C5A059] font-bold mb-1.5">Delivery</div>
+          <a href="tel:+21093100237" class="inline-block text-sm font-bold text-[#F4ECD8] hover:text-[#C5A059] transition" dir="ltr">
+            +21093100237
+          </a>
+          <div class="mt-1.5">
+            <a href="https://carver-eg.vercel.app" target="_blank" rel="noopener noreferrer" class="text-xs text-[#C5A059] hover:text-[#EFE3C8] hover:underline transition">
+              carver-eg.vercel.app
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-[1px] max-w-md mx-auto bg-gradient-to-r from-transparent via-[#8A7650] to-transparent"></div>
+
+      <!-- Prominent Powered by Y Creations Badge -->
+      <div class="pt-1">
+        <a
+          href="https://ycreations.vercel.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#26211B] border border-[#C5A059]/55 hover:border-[#EFE3C8] hover:shadow-[0_0_24px_rgba(197,160,89,0.3)] hover:-translate-y-0.5 transition-all duration-300 group"
+        >
+          <span class="w-2 h-2 rounded-full bg-[#C5A059] animate-pulse"></span>
+          <span class="text-xs uppercase tracking-[0.18em] text-[#C4B497] font-cinzel">Powered by</span>
+          <span class="font-cinzel font-bold text-sm tracking-wider text-[#EFE3C8] group-hover:text-white">Y Creations</span>
+          <svg class="w-3.5 h-3.5 text-[#C5A059] group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
+
+      <p class="text-[11px] text-[#C4B497]/70 font-cairo">
+        © 2026 CARVER Restaurant &amp; Coffee Bar. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------- EXACT MENU DATA FROM PDF ----------
+    const CATEGORIES = [
+      { id: 'all', icon: '✨', en: 'ALL', ar: 'الكل', subtitle: '' },
+      {
+        id: 'breakfast', icon: '🍳', en: 'BREAKFAST', ar: 'الفطار', subtitle: 'ENERGIZE',
+        items: [
+          { name: 'CARVER BREAKFAST', price: '259', desc: 'اختيارك من البيض وهوت دوج والبيف بيكون مع هاش براون ومشروم ومشوى متبل وخبز محمص' },
+          { name: 'CONTINENTAL BREAKFAST', price: '269', desc: 'معجنات وكرواسون ومربى وعسل وكيك واختيارك من البيض' },
+          { name: 'ORIENTAL BREAKFAST', price: '239', desc: 'فلافل - فول - جبن بالطماطم - اختيارك من البيض - مخلل مشكل - خبز' },
+          { name: 'FAST BREAKFAST', price: '249', desc: 'بيض بالجبنة وعيش توست وهوت دوج وبطاطس ويدجيز' }
+        ]
+      },
+      {
+        id: 'salads', icon: '🥗', en: 'SALADS', ar: 'السلطات', subtitle: 'REFRESHING',
+        items: [
+          { name: 'GREEK SALAD', price: '204', desc: 'سلطة الخضروات الطازة مع الجبنة والزعتر وزيت الزيتون' },
+          { name: 'CHICKEN CAESAR SALAD', price: '229', desc: 'خس وخبز محمص وسيزر صوص وطماطم شيري ودجاج مشوى' },
+          { name: 'MIX FRESH SALAD', price: '129', desc: 'خضروات طازة' },
+          { name: 'COLESLAW SALAD', price: '119', desc: 'سلطة كولسلو' },
+          { name: 'GERMAN POTATO SALAD', price: '229', desc: 'سلطة البطاطس المسلوقة مع البيف بيكون معدة بالطريقة الألمانية' }
+        ]
+      },
+      {
+        id: 'soup', icon: '🥣', en: 'SOUP', ar: 'الشوربة', subtitle: 'SOOTHE',
+        items: [
+          { name: 'CHICKEN CREAM SOUP', price: '169', desc: 'شوربة كريمة الدجاج' },
+          { name: 'SEAFOOD CREAM SOUP', price: '194', desc: 'شوربة كريمة السي فود' },
+          { name: 'BROCCOLI CREAM SOUP', price: '149', desc: 'شوربة البروكلي' },
+          { name: 'MUSHROOM CREAM SOUP', price: '159', desc: 'شوربة كريمة المشروم' },
+          { name: 'AMERICAN BISQUE SOUP', price: '189', desc: 'خلاصة مزيج الجمبري والمحار تقدم بشكل كريمي مميز وخبز بالثوم' },
+          { name: "CHICKEN VEGETABLE'S SOUP", price: '159', desc: 'شوربة الخضار مع الدجاج' }
+        ]
+      },
+      {
+        id: 'oriental', icon: '🔥', en: 'ORIENTAL PLATES', ar: 'أطباق شرقية', subtitle: 'FUSION',
+        items: [
+          { name: 'CARVER MIX GRILL', price: '549', desc: 'كفتة مشوية على الفحم مع فراخ طاووق وكباب' },
+          { name: 'CHICKEN SHISH TAWWAK', price: '349', desc: 'دجاج الشيش طاووق المتبل بتتبيلة كارفر الخاصة مع أرز خلطة وخضار جريل' },
+          { name: 'CHICKEN TOPKAPI', price: '349', desc: 'ورك فراخ مع أرز الخلطة وخضار مشوى وخبز' },
+          { name: 'LAMB CHUNK', price: '549', desc: 'موزة ضانى تقدم مع رز أصفر وخضار جريلد' }
+        ]
+      },
+      {
+        id: 'beef', icon: '🥩', en: 'BEEF PLATES', ar: 'أطباق اللحم', subtitle: 'STEAKHOUSE',
+        items: [
+          { name: 'BEEF RIB EYE', price: '619', desc: 'ريب اي ستيك يقدم مع خضار سوتيه وماش بوتيتو' },
+          { name: 'BEEF FILLET', price: '589', desc: 'قطع لحم فيليه ستيك وتقدم مع صوص الفلفل خضار سوتيه وماش بوتيتو' },
+          { name: 'ESCALLOP', price: '589', desc: 'لحم بتلو مقلى يقدم مع باستا ريد صوص' },
+          { name: 'BEEF OSSOBUCO', price: '549', desc: 'شرائح الموزة المقطعة بالعرض مع العظم الغني بالنخاع وتقدم مع خضار سوتيه وماش بوتيتو' }
+        ]
+      },
+      {
+        id: 'chicken', icon: '🍗', en: 'CHICKEN PLATES', ar: 'أطباق الدجاج', subtitle: 'HEARTY',
+        items: [
+          { name: "CRISPY CHICKEN CRUSTED POTATO'S", price: '479', desc: 'صدور الدجاج المتبلة بالبطاطس المقرمشة تقدم مع ماش بوتيتو وخضار جريلد' },
+          { name: 'CHICKEN CORDON BLEU', price: '409', desc: 'دجاج مقلي محشو بيف بيكون وجبنة يقدم مع خضار جريلد وماش بوتيتو' },
+          { name: 'BREADED CHICKEN NAPOLI', price: '399', desc: 'صدر دجاج مقرمش مغطى بصلصة طماطم غنية وجبن تقدم مع باستا فوتوتشيني ريد صوص' },
+          { name: 'CHICKEN SWEET AND SOUR', price: '409', desc: 'الدجاج المقلي يقدم مع الصوص السويت اند ساور وخضار جريلد وماش بوتيتو' },
+          { name: 'CRUNCHY CHICKEN', price: '389', desc: 'صدور دجاج مقلى تقدم مع خضار جريلد وماش بوتيتو' }
+        ]
+      },
+      {
+        id: 'seafood', icon: '🦐', en: 'SEAFOOD PLATES', ar: 'أطباق السي فود', subtitle: 'NAUTICAL',
+        items: [
+          { name: 'SALMON FLORENTINE', price: '509', desc: 'طبق السالمون المميز من كارفر يقدم مع بطاطا وصوص ليمون' },
+          { name: 'SHRIMPS SIZZLING', price: '449', desc: 'جمبرى متبل ومشوى مع صوص الليمون والزبدة ورز أبيض وخضار جريلد' },
+          { name: 'FRIED SHRIMPS', price: '449', desc: 'جمبرى مقلى وكالمارى مقلى مع سالمون وسمك فيليه مقلى' },
+          { name: 'MIX SEAFOOD', price: '509', desc: 'جمبرى مقلى وكالمارى مقلى مع سالمون وسمك فيليه مقلى يقدم مع رز أصفر وخضار سوتيه' }
+        ]
+      },
+      {
+        id: 'pasta', icon: '🍝', en: 'PASTA', ar: 'الباستا', subtitle: 'FLAVORFUL',
+        items: [
+          { name: 'PASTA SEAFOOD CARVER STYLE', price: '359', desc: 'باستا اسباجيتي بالمأكولات البحرية مع الصلصة المميزة' },
+          { name: 'PASTA ALFREDO', price: '329', desc: 'باستا فيتوتشيني بالدجاج والمشروم وصلصة الكريمة' },
+          { name: 'LASAGNA DE CARNE', price: '354', desc: 'لازانيا محشوة باللحم المفروم المغطى بالبشاميل' },
+          { name: 'PASTA MAC AND CHEESE WITH CRUNCHY CHICKEN', price: '329', desc: 'باستا مع قطع الدجاج' },
+          { name: 'SPAGHETTI BOLOGNESE', price: '319', desc: 'باستا ريد صوص مع اللحم المفروم' },
+          { name: "SHRIMP'S PASTA", price: '359', desc: 'باستا مع الجمبرى المقلى' }
+        ]
+      },
+      {
+        id: 'pizza', icon: '🍕', en: 'PIZZA', ar: 'البيتزا', subtitle: 'OVEN BAKED',
+        items: [
+          { name: 'PIZZA MARGARITA', price: '239', desc: 'موتزاريلا مع صوص طماطم وريحان' },
+          { name: 'PIZZA SEAFOOD RANCH', price: '329', desc: 'مأكولات بحرية مع صوص طماطم وموتزاريلا وفلفل ألوان وزيتون' },
+          { name: 'PIZZA CHICKEN RANCH', price: '289', desc: 'بيتزا كارفر المغطاة بالجبنة الموتزاريلا مع الدجاج وصوص الرانش وفلفل ألوان وزيتون' },
+          { name: 'PIZZA SUPER SUPREME', price: '299', desc: 'بيتزا كارفر المغطاة بالجبنة الموتزاريلا مع الدجاج والسوسيس مع فلفل ألوان وزيتون' },
+          { name: 'PIZZA SHRIMPS RANCH', price: '329', desc: 'بيتزا كارفر المغطاة بالجمبرى وصوص الرانش مع فلفل ألوان وزيتون' },
+          { name: 'PIZZA SMOKEY BURGER', price: '299', desc: 'بيتزا كارفر المغطاة بالسموكي برجر مع فلفل ألوان وزيتون' }
+        ]
+      },
+      {
+        id: 'sandwiches', icon: '🥪', en: 'SANDWICHES', ar: 'الساندوتشات', subtitle: 'QUICK',
+        noteAr: 'كل الساندوتشات تقدم مع بطاطس وصوص كارفر المميز',
+        items: [
+          { name: 'BEEF BURGER', price: '269', desc: 'قطعة برجر وخس وطماطم وخيار مخلل وبصل يقدم مع صوص الطماطم' },
+          { name: 'BEEF BURRITO', price: '345', desc: 'شرائح لحم بقري مع بصل وفلفل ألوان ومشروم وكزبرة فريش وهلابينو وجبنة شيدر' },
+          { name: 'CHICKEN PHILLY', price: '269', desc: 'الدجاج مع الخضار والفلفل ألوان' },
+          { name: 'CHICKEN SHISH TAWWAK', price: '269', desc: 'دجاج الشيش طاووق المتبل بتتبيلة كارفر المميزة مع فلفل ألوان وبصل' },
+          { name: 'CHICKEN BLUE', price: '269', desc: 'دجاج مقلى محشو تركى مدخن وجبنة شيدر' },
+          { name: 'KOFTA IN WRAPPED TORTILLA', price: '279', desc: 'ساندوتش الكفتة المشوى بعيش تورتيلا وبصل فريش' },
+          { name: 'CHICKEN TANDOORI', price: '279', desc: 'ساندوتش الفراخ بتتبيلة التندوري وبصل مقلى' },
+          { name: 'FRIED SHRIMPS', price: '289', desc: 'ساندوتش الجمبرى المقلى' }
+        ]
+      },
+      {
+        id: 'sides', icon: '🍟', en: 'SIDE DISHES', ar: 'أطباق جانبية', subtitle: 'REFRESHING',
+        items: [
+          { name: 'RICE', price: '79', desc: '' },
+          { name: 'MASHED POTATOES', price: '79', desc: '' },
+          { name: 'CORN CUP', price: '79', desc: '' },
+          { name: 'FRENCH FRIES', price: '69', desc: '' },
+          { name: 'PLAIN PASTA', price: '139', desc: '' },
+          { name: 'WEDGE POTATO', price: '99', desc: '' },
+          { name: 'SAUTEED VEGETABLES', price: '79', desc: '' }
+        ]
+      },
+      {
+        id: 'desserts', icon: '🍰', en: 'DESSERTS', ar: 'الحلويات', subtitle: 'SCRUMPTIOUS',
+        items: [
+          { name: 'FUDGE CAKE', price: '110', desc: '' },
+          { name: 'CHOCOLATE MOLTEN CAKE', price: '100', desc: '' },
+          { name: 'NUTELLA MOLTEN CAKE', price: '130', desc: '' },
+          { name: 'LOTUS CHEESECAKE', price: '130', desc: '' },
+          { name: 'NUTELLA CHEESECAKE', price: '130', desc: '' },
+          { name: 'BLUEBERRY CHEESECAKE', price: '140', desc: '' },
+          { name: 'ICE CREAM 3 SCOOPS', price: '90', desc: '' },
+          { name: 'FRUIT SALAD', price: '149', desc: '' },
+          { name: 'FRUIT SALAD WITH ICE CREAM', price: '179', desc: '' },
+          { name: 'CROISSANT WHEEL', price: '130', desc: '' },
+          { name: 'RED VELVET', price: '130', desc: '' },
+          { name: 'SEBASTIAN CHEESECAKE', price: '160', desc: '' },
+          { name: 'HONEY CAKE', price: '105', desc: '' },
+          { name: 'CARROT CAKE', price: '105', desc: '' }
+        ]
+      },
+      {
+        id: 'hot-coffee', icon: '☕', en: 'HOT COFFEE & DRINKS', ar: 'القهوة والمشروبات الساخنة', subtitle: 'STAY STRONG',
+        items: [
+          { name: 'MOCHA', m: '119', l: '139', desc: '' },
+          { name: 'CAPPUCCINO', m: '99', l: '119', desc: '' },
+          { name: 'CORTADO', m: '109', desc: '' },
+          { name: 'LATTE', l: '119', desc: '' },
+          { name: 'SPANISH LATTE', l: '139', desc: '' },
+          { name: 'LOTUS LATTE', l: '174', desc: '' },
+          { name: 'LATTE PISTACHIO', l: '174', desc: '' },
+          { name: 'FLAT WHITE', l: '129', desc: '' },
+          { name: 'CARAMEL MACCHIATO', l: '139', desc: '' },
+          { name: 'ESPRESSO', m: '59', l: '74', desc: '' },
+          { name: 'MACCHIATO', m: '64', l: '79', desc: '' },
+          { name: 'AFFOGATO', l: '99', desc: '' },
+          { name: 'TURKISH COFFEE', m: '59', l: '79', desc: '' },
+          { name: 'FLAVORED COFFEE', m: '64', l: '84', desc: '' },
+          { name: 'NUTELLA COFFEE', m: '89', l: '104', desc: '' },
+          { name: 'WHITE MOCHA', m: '119', l: '139', desc: '' },
+          { name: 'HOT CHOCOLATE', m: '89', l: '99', desc: '' },
+          { name: 'WHITE CHOCOLATE', m: '89', l: '99', desc: '' },
+          { name: 'HOT CIDER', m: '79', l: '89', desc: '' }
+        ]
+      },
+      {
+        id: 'tea', icon: '🍵', en: 'TEA & HERBS', ar: 'الشاي والأعشاب', subtitle: 'SOOTHE',
+        items: [
+          { name: 'BREAKFAST TEA', price: '44', desc: '' },
+          { name: 'FLAVORED TEA', price: '49', desc: '' },
+          { name: 'TEA LATTE', price: '64', desc: '' },
+          { name: 'MILK TEA', price: '49', desc: '' },
+          { name: 'MINT', price: '44', desc: '' },
+          { name: 'ANISE', price: '44', desc: '' },
+          { name: 'VITAMIN C', price: '79', desc: '' }
+        ]
+      },
+      {
+        id: 'cold-coffee', icon: '🧊', en: 'COLD COFFEE & BREWS', ar: 'القهوة الباردة والتقطير', subtitle: 'CRAFTED',
+        items: [
+          { name: 'ICED MOCHA', l: '159', desc: '' },
+          { name: 'ICED BANANA LATTE', l: '159', desc: '' },
+          { name: 'ICED CARAMEL MACCHIATO', l: '159', desc: '' },
+          { name: 'ICED CAFÉ LATTE', l: '124', desc: '' },
+          { name: 'ICED SPANISH LATTE', l: '159', desc: '' },
+          { name: 'ICED WHITE MOCHA', l: '159', desc: '' },
+          { name: 'ICED AMERICANO', l: '109', desc: '' },
+          { name: 'ICED DIRTY ESPRESSO', l: '164', desc: '' },
+          { name: 'ICED TIRAMISU LATTE', l: '184', desc: '' },
+          { name: 'CARVER SIGNATURE', l: '179', desc: '' },
+          { name: 'CHEMEX (Hand Brew)', price: '110', desc: '' },
+          { name: 'V60 (Hand Brew)', price: '110', desc: '' },
+          { name: 'SYPHON (Hand Brew)', price: '110', desc: '' },
+          { name: 'BELGIAN SYPHON (Hand Brew)', price: '110', desc: '' },
+          { name: 'FILTER COFFEE (Hand Brew)', price: '110', desc: '' },
+          { name: 'FRENCH PRESS (Hand Brew)', price: '110', desc: '' },
+          { name: 'COLD BREW', price: '120', desc: '' },
+          { name: 'NUTELLA COLD BREW', price: '150', desc: '' },
+          { name: 'HAZELNUT COLD BREW', price: '150', desc: '' },
+          { name: 'SPANISH COLD BREW', price: '150', desc: '' },
+          { name: 'LOTUS COLD BREW', price: '150', desc: '' }
+        ]
+      },
+      {
+        id: 'matcha-milkshake', icon: '🥤', en: 'MATCHA & MILKSHAKES', ar: 'الماتشا والميلك شيك', subtitle: 'SIGNATURE',
+        items: [
+          { name: 'BLUEBERRY CLOUD MATCHA', price: '169', desc: '' },
+          { name: 'PEACH CLOUD MATCHA', price: '169', desc: '' },
+          { name: 'STRAWBERRY CLOUD MATCHA', price: '169', desc: '' },
+          { name: 'PASSION FRUIT CLOUD MATCHA', price: '169', desc: '' },
+          { name: 'GREEN APPLE CLOUD MATCHA', price: '169', desc: '' },
+          { name: 'KIWI CLOUD MATCHA', price: '169', desc: '' },
+          { name: 'HONEY MATCHA FRAPPE', price: '129', desc: '' },
+          { name: 'COCONUT MATCHA FRAPPE', price: '129', desc: '' },
+          { name: 'VANILLA MATCHA FRAPPE', price: '129', desc: '' },
+          { name: 'SPANISH MATCHA FRAPPE', price: '144', desc: '' },
+          { name: 'ICED HONEY MATCHA', price: '129', desc: '' },
+          { name: 'ICED COCONUT MATCHA', price: '129', desc: '' },
+          { name: 'ICED VANILLA MATCHA', price: '129', desc: '' },
+          { name: 'ICED SPANISH MATCHA', price: '144', desc: '' },
+          { name: 'HOT HONEY MATCHA LATTE', price: '124', desc: '' },
+          { name: 'HOT VANILLA MATCHA LATTE', price: '124', desc: '' },
+          { name: 'HOT SPANISH MATCHA LATTE', price: '139', desc: '' },
+          { name: 'VANILLA MILKSHAKE', price: '129', desc: '' },
+          { name: 'CARAMEL MILKSHAKE', price: '129', desc: '' },
+          { name: 'CHOCOLATE MILKSHAKE', price: '129', desc: '' },
+          { name: 'OREO MILKSHAKE', price: '129', desc: '' },
+          { name: 'COFFEE MILKSHAKE', price: '129', desc: '' },
+          { name: 'MANGO MILKSHAKE', price: '129', desc: '' },
+          { name: 'BLUEBERRY MILKSHAKE', price: '129', desc: '' },
+          { name: 'STRAWBERRY MILKSHAKE', price: '129', desc: '' },
+          { name: 'WHITE CHOCOLATE MILKSHAKE', price: '129', desc: '' },
+          { name: 'BANANA MILKSHAKE', price: '129', desc: '' },
+          { name: 'RED VELVET MILKSHAKE', price: '159', desc: '' },
+          { name: 'LOTUS MILKSHAKE', price: '159', desc: '' },
+          { name: 'PISTACHIO MILKSHAKE', price: '159', desc: '' },
+          { name: 'NUTELLA MILKSHAKE', price: '159', desc: '' },
+          { name: 'PEANUT BUTTER MILKSHAKE', price: '129', desc: '' }
+        ]
+      },
+      {
+        id: 'frappe-cold', icon: '🍹', en: 'FRAPPE & COLD BEVERAGES', ar: 'الفرابيه والمشروبات الباردة', subtitle: 'CHILLED',
+        items: [
+          { name: 'SMOOTHIES', price: '124', desc: '' },
+          { name: 'LEMON MINT', price: '124', desc: '' },
+          { name: 'LEMON BLUE CURACAO', price: '129', desc: '' },
+          { name: 'YOGURT', price: '129', desc: '' },
+          { name: 'PINA COLADA', price: '109', desc: '' },
+          { name: 'SUMMER DRINK', price: '134', desc: '' },
+          { name: 'FRESH JUICE', price: '119', desc: '' },
+          { name: 'MOJITO', price: '124', desc: '' },
+          { name: 'PEACH ICE TEA', price: '139', desc: '' },
+          { name: 'LEMON MINT ICE TEA', price: '139', desc: '' },
+          { name: 'LATTE FRAPPE', price: '129', desc: '' },
+          { name: 'LATTE CARAMEL FRAPPE', price: '154', desc: '' },
+          { name: 'MOCHA FRAPPE', price: '154', desc: '' },
+          { name: 'LOTUS LATTE FRAPPE', price: '179', desc: '' },
+          { name: 'CHOCOLATE FRAPPE', price: '129', desc: '' },
+          { name: 'WHITE CHOCOLATE FRAPPE', price: '129', desc: '' },
+          { name: 'CARAMEL FRAPPE', price: '129', desc: '' },
+          { name: 'OREO FRAPPE', price: '129', desc: '' },
+          { name: 'NUTELLA FRAPPE', price: '179', desc: '' },
+          { name: 'SPANISH LATTE FRAPPE', price: '169', desc: '' }
+        ]
+      }
+    ];
+
+    // ---------- STATE ----------
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    // ---------- DOM ELEMENTS ----------
+    const splashScreen = document.getElementById('splash-screen');
+    const categoryBar = document.getElementById('category-bar');
+    const categoryHubGrid = document.getElementById('category-hub-grid');
+    const menuSection = document.getElementById('menu-section');
+    const menuContainer = document.getElementById('menu-container');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    const emptyState = document.getElementById('empty-state');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const resultsCount = document.getElementById('results-count');
+    const langBtns = document.querySelectorAll('.lang-btn');
+    let splashClosed = false;
+
+    function closeSplash() {
+      if (splashClosed) return;
+      splashClosed = true;
+      splashScreen.classList.add('is-hidden');
+    }
+
+    // ---------- GOLDEN PARTICLE CANVAS ----------
+    function initParticles(canvasId, count = 40) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      const particles = [];
+
+      function resize() {
+        width = canvas.width = canvas.offsetWidth || window.innerWidth;
+        height = canvas.height = canvas.offsetHeight || window.innerHeight;
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -(Math.random() * 0.45 + 0.15),
+          alpha: Math.random() * 0.55 + 0.15
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // ---------- SELECT CATEGORY & SMOOTH SCROLL ----------
+    function selectCategory(catId, shouldScroll = true) {
+      activeCategory = catId;
+      renderCategoryBar();
+      renderCategoryHub();
+      renderMenu();
+
+      // Auto-scroll sticky tab into center view
+      const activeTab = categoryBar.querySelector(`[data-cat="${catId}"]`);
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      if (shouldScroll && menuSection) {
+        menuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ---------- RENDER STICKY ICON TAB BAR ----------
+    function renderCategoryBar() {
+      categoryBar.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.id === activeCategory;
+        return `
+          <button
+            data-cat="${cat.id}"
+            class="sticky-tab ${isActive ? 'active' : ''} shrink-0 inline-flex items-center gap-2 px-3.5 py-3 text-xs font-semibold cursor-pointer whitespace-nowrap"
+          >
+            <span class="text-base leading-none">${cat.icon}</span>
+            <span class="only-en font-cinzel tracking-wide">${cat.en}</span>
+            <span class="only-ar font-cairo">${cat.ar}</span>
+          </button>
+        `;
+      }).join('');
+
+      categoryBar.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.cat, true));
+      });
+    }
+
+    // ---------- RENDER EDITORIAL CATEGORY HUB CARDS ----------
+    function renderCategoryHub() {
+      const totalDishes = CATEGORIES.filter(c => c.id !== 'all').reduce((sum, c) => sum + c.items.length, 0);
+
+      categoryHubGrid.innerHTML = CATEGORIES.map(cat => {
+        const isAll = cat.id === 'all';
+        const isActive = cat.id === activeCategory;
+        const count = isAll ? totalDishes : cat.items.length;
+
+        return `
+          <button
+            data-hub-cat="${cat.id}"
+            class="hub-card ${isAll ? 'hub-card-all col-span-2 sm:col-span-2 lg:col-span-2' : ''} ${isActive ? 'active' : ''} rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer group"
+          >
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="hub-icon-box w-10 h-10 rounded-xl bg-[#EFE2C5] border border-[#8A7650]/45 flex items-center justify-center text-xl shadow-sm group-hover:scale-110 transition-transform duration-300">
+                ${cat.icon}
+              </div>
+              <span class="hub-count px-2 py-0.5 rounded-full bg-[#1B1815] text-[10px] font-bold text-[#F5ECDA]">
+                ${count}
+              </span>
+            </div>
+
+            <div class="w-full space-y-0.5">
+              <div class="hub-title-en font-cinzel text-xs sm:text-sm font-extrabold tracking-wide text-[#1B1815] transition only-en leading-snug">
+                ${cat.en}
+              </div>
+              <div class="hub-title-ar font-cairo text-xs sm:text-sm font-bold text-[#5C4B2C] only-ar leading-snug" dir="rtl">
+                ${cat.ar}
+              </div>
+              ${isAll ? `
+                <div class="text-[10px] text-[#7C6842] pt-1 font-cairo font-bold">
+                  <span class="only-en">Preview entire menu</span>
+                  <span class="only-ar">عرض المنيو بالكامل</span>
+                </div>
+              ` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      categoryHubGrid.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.hubCat, true));
+      });
+    }
+
+    // ---------- PRICE BADGE HELPER ----------
+    function renderPriceBadges(item) {
+      if (item.m && item.l) {
+        return `
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EFE3C8] border border-[#8A7650]/55 text-[11px] font-bold text-[#1B1815]">
+              <span class="text-[#7C6842]">M</span> ${item.m} <span class="text-[9px] text-[#5C4B2C]">EGP</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1B1815] border border-[#8A7650] text-[11px] font-bold text-[#F5ECDA]">
+              <span class="text-[#C5A059]">L</span> ${item.l} <span class="text-[9px] text-[#C4B497]">EGP</span>
+            </span>
+          </div>
+        `;
+      }
+      if (item.m) {
+        return `
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EFE3C8] border border-[#8A7650]/60 text-xs font-bold text-[#1B1815] shrink-0">
+            <span class="text-[#7C6842]">M</span> ${item.m} <span class="text-[10px] text-[#5C4B2C]">EGP</span>
+          </span>
+        `;
+      }
+      if (item.l) {
+        return `
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#1B1815] border border-[#8A7650] text-xs font-bold text-[#F5ECDA] shrink-0">
+            <span class="text-[#C5A059]">L</span> ${item.l} <span class="text-[10px] text-[#C4B497]">EGP</span>
+          </span>
+        `;
+      }
+      return `
+        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#1B1815] text-xs sm:text-sm font-bold text-[#F5ECDA] shrink-0 shadow-sm">
+          ${item.price} <span class="text-[10px] font-medium text-[#C5A059]">EGP</span>
+        </span>
+      `;
+    }
+
+    // ---------- RENDER MENU ----------
+    function renderMenu() {
+      const q = searchQuery.trim().toLowerCase();
+      let totalItems = 0;
+
+      const sectionsToShow = CATEGORIES.filter(cat => cat.id !== 'all').filter(cat => {
+        if (activeCategory !== 'all' && cat.id !== activeCategory) return false;
+        return true;
+      });
+
+      let html = '';
+
+      sectionsToShow.forEach(cat => {
+        const filteredItems = cat.items.filter(item => {
+          if (!q) return true;
+          return (
+            item.name.toLowerCase().includes(q) ||
+            (item.desc && item.desc.toLowerCase().includes(q)) ||
+            cat.en.toLowerCase().includes(q) ||
+            cat.ar.toLowerCase().includes(q)
+          );
+        });
+
+        if (filteredItems.length === 0) return;
+        totalItems += filteredItems.length;
+
+        html += `
+          <section class="scroll-mt-24 section-animate">
+            <!-- Section Header -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 mb-5 border-b-2 border-[#8A7650]/45">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-2xl sm:text-3xl">${cat.icon}</span>
+                  <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold tracking-wider text-[#1B1815] only-en">${cat.en}</h2>
+                  <h2 class="font-cairo text-xl sm:text-2xl font-extrabold text-[#5C4B2C] only-ar" dir="rtl">${cat.ar}</h2>
+                </div>
+                ${cat.noteAr ? `<p class="font-cairo text-xs font-bold text-[#7C6842] mt-1.5" dir="rtl">✦ ${cat.noteAr}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                ${cat.subtitle ? `<span class="text-[10px] font-cinzel font-bold tracking-[0.25em] text-[#7C6842] uppercase">${cat.subtitle}</span>` : ''}
+                <span class="px-2.5 py-0.5 rounded-full bg-[#1B1815] text-[11px] font-bold text-[#F5ECDA]">
+                  ${filteredItems.length}
+                </span>
+              </div>
+            </div>
+
+            <!-- Items Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
+              ${filteredItems.map((item, idx) => `
+                <article
+                  class="menu-card rounded-2xl p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4 group"
+                  style="animation-delay: ${Math.min(idx * 55, 500)}ms"
+                >
+                  <div class="flex flex-col gap-1.5 sm:gap-2 flex-1 min-w-0">
+                    <!-- Subtle vintage top accent -->
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#EFE3C8] border border-[#8A7650]/45 flex items-center justify-center text-[10px] sm:text-xs shadow-sm group-hover:scale-110 transition-transform">
+                        ${cat.icon}
+                      </span>
+                      <span class="text-[8px] sm:text-[9px] font-cinzel font-bold tracking-[0.18em] text-[#8A7650] uppercase truncate">
+                        ${cat.subtitle || 'CARVER'}
+                      </span>
+                    </div>
+
+                    <div class="space-y-1 sm:space-y-1.5 flex-1 min-w-0 pt-0.5">
+                      <h3 class="font-cinzel text-[11px] sm:text-[15px] font-extrabold text-[#1B1815] tracking-wide leading-tight sm:leading-snug break-words group-hover:text-[#5C4B2C] transition-colors">
+                        ${item.name}
+                      </h3>
+                      ${item.desc ? `
+                        <p class="font-cairo text-[10px] sm:text-[12.5px] text-[#4A4035] font-medium leading-snug sm:leading-relaxed" dir="rtl">
+                          ${item.desc}
+                        </p>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 pt-2 sm:pt-3 border-t border-dashed border-[#8A7650]/45">
+                    <span class="hidden sm:inline text-[10px] font-cairo font-bold text-[#7C6842] uppercase tracking-wider truncate">
+                      <span class="only-en">${cat.en}</span>
+                      <span class="only-ar">${cat.ar}</span>
+                    </span>
+                    <div class="w-full sm:w-auto flex justify-end">
+                      ${renderPriceBadges(item)}
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      menuContainer.innerHTML = html;
+      resultsCount.textContent = `${totalItems} items`;
+
+      if (totalItems === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      // Activate auto scroll-focus on rendered cards
+      observeCardsOnScroll();
+    }
+
+    // ---------- AUTO SCROLL FOCUS OBSERVER ----------
+    let cardObserver = null;
+    function observeCardsOnScroll() {
+      if (cardObserver) cardObserver.disconnect();
+      const cards = menuContainer.querySelectorAll('.menu-card');
+      if (!cards.length) return;
+
+      cardObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-focus');
+          } else {
+            entry.target.classList.remove('in-focus');
+          }
+        });
+      }, {
+        root: null,
+        // Focus zone around the middle of the viewport
+        rootMargin: '-28% 0px -28% 0px',
+        threshold: 0.15
+      });
+
+      cards.forEach(card => cardObserver.observe(card));
+    }
+
+    // ---------- SCROLL PROGRESS BAR ----------
+    const scrollProgress = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      if (scrollProgress) scrollProgress.style.width = `${progress}%`;
+    });
+
+    // ---------- EVENT LISTENERS ----------
+    // Allow clicking anywhere on splash screen to skip immediately
+    splashScreen.addEventListener('click', closeSplash);
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderMenu();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderMenu();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      activeCategory = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCategoryBar();
+      renderCategoryHub();
+      renderMenu();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderMenu();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      activeCategory = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCategoryBar();
+      renderMenu();
+    });
+
+    // Language Toggle
+    langBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang;
+        document.body.classList.remove('lang-en', 'lang-ar');
+        if (lang === 'en') document.body.classList.add('lang-en');
+        if (lang === 'ar') document.body.classList.add('lang-ar');
+
+        langBtns.forEach(b => {
+          b.classList.remove('bg-[#1B1815]', 'text-[#F5ECDA]');
+          b.classList.add('text-[#4A4035]');
+        });
+        btn.classList.add('bg-[#1B1815]', 'text-[#F5ECDA]');
+        btn.classList.remove('text-[#4A4035]');
+      });
+    });
+
+    // ---------- INIT ----------
+    window.addEventListener('load', () => {
+      initParticles('splash-particles', 50);
+      initParticles('hero-particles', 26);
+      renderCategoryBar();
+      renderCategoryHub();
+      renderMenu();
+
+      // Auto-open splash screen after exactly 2 seconds (2000ms)
+      setTimeout(closeSplash, 2000);
+    });
+  </script>
+</body>
+</html>
